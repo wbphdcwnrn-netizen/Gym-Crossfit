@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box CrossFit | Planes, clases y pagos</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#14171c;--caja:#20252d;--texto:#f3f4f2;--suave:#a9b0ba;--rojo:#d7342f;--azul:#2463d6;--amarillo:#f2c230;--verde:#23904f}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--texto);font:16px/1.5 Barlow,sans-serif;padding-bottom:70px}
+h1,h2,.grande{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.95}
+h1{font-size:clamp(4rem,19vw,8rem)} h2{font-size:2.4rem;margin-bottom:16px}
+header,section{max-width:720px;margin:auto;padding:40px 20px}
+header{max-width:none;min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;background:repeating-linear-gradient(135deg,transparent 0 38px,#ffffff08 38px 76px),radial-gradient(circle at 50% 110%,#2463d6aa,transparent 65%)}
+header h1{text-transform:uppercase;margin:8px 0 16px}
+.marca{color:var(--amarillo);font-weight:600;font-size:1.3rem}
+.acciones{display:flex;gap:10px;margin:24px 0;flex-wrap:wrap;justify-content:center}
+.btn{text-decoration:none}.hueco{background:none;color:var(--texto);border:2px solid var(--texto)}
+header .barra{width:100%;max-width:520px;margin:10px 0 0}
+#recibo{margin-top:14px;border-left:14px solid var(--verde)}
+section{scroll-margin-top:10px}
+.barra{display:flex;align-items:center;justify-content:center;height:130px;margin-bottom:24px;background:linear-gradient(var(--suave),var(--suave)) center/100% 10px no-repeat}
+.barra i{width:22px;margin:0 2px;border-radius:5px}
+.barra span{flex:1;max-width:180px}
+.r{background:var(--rojo);height:130px}.a{background:var(--azul);height:110px}.y{background:var(--amarillo);height:90px}.v{background:var(--verde);height:72px}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--caja);padding:18px;margin-bottom:10px;border-left:14px solid var(--c);border-radius:8px}
+.grande{font-size:2.4rem}
+small,.suave{color:var(--suave)}
+button,.btn{font:600 1rem Barlow,sans-serif;background:var(--amarillo);color:#14171c;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}
+button:disabled{opacity:.35}
+input,select{font:inherit;width:100%;padding:12px;margin:4px 0 12px;border-radius:6px;border:1px solid #495161;background:var(--fondo);color:var(--texto)}
+.caja{background:var(--caja);padding:20px;border-radius:10px}
+.metodos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.metodos button{background:var(--fondo);color:var(--texto);border:2px solid #495161}
+.metodos button[aria-pressed=true]{border-color:var(--amarillo);color:var(--amarillo)}
+#datos{border:2px dashed #495161;padding:14px;border-radius:8px;margin-bottom:14px;overflow-wrap:anywhere}
+.centro{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#000;padding:18px 6px}
+nav a{color:var(--texto);text-decoration:none;font-weight:600}
+:focus-visible{outline:3px solid var(--azul)}
+</style>
+</head>
+<body>
+<header>
+<p class="marca" id="nombre"></p>
+<h1>Hoy se<br>entrena</h1>
+<p>Clases guiadas en Caracas. Elige tu plan, reserva y paga desde el teléfono.</p>
+<div class="acciones"><a class="btn" href="#planes">Ver planes</a><a class="btn hueco" href="#clases">Reservar clase</a></div>
+<div class="barra" aria-hidden="true"><i class="v"></i><i class="y"></i><i class="a"></i><i class="r"></i><span></span><i class="r"></i><i class="a"></i><i class="y"></i><i class="v"></i></div>
+</header>
+
+<section id="planes"><h2>Elige tu plan</h2><div id="lista"></div></section>
+
+<section id="pago"><h2>Paga aquí</h2>
+<form class="caja" id="form">
+<label>Plan<select id="sel"></select></label>
+<p class="grande" id="total"></p>
+<p class="suave">Método de pago</p>
+<div class="metodos" id="metodos"></div>
+<div id="datos"></div>
+<label>Nombre<input id="nom" required></label>
+<label>Cédula<input id="ced" inputmode="numeric" required></label>
+<label id="lref">Número de referencia<input id="ref" required></label>
+<button>Reportar pago</button>
+<p id="estado" role="status"></p>
+</form>
+<div class="caja" id="recibo" hidden></div></section>
+
+<section id="clases"><h2>Clases de hoy</h2><div id="horas"></div></section>
+
+<section id="prueba"><h2>¿Primera vez?</h2>
+<div class="caja"><p>Pide tu clase de prueba y te confirmamos el horario.</p>
+<form id="fprueba"><label>Tu nombre<input id="pnom" required></label>
+<label>¿A qué hora te gustaría venir?<select id="phora"></select></label>
+<button>Pedir clase de prueba</button></form></div></section>
+
+<section><h2>¿Necesitas ayuda?</h2><div class="centro">
+<button id="info">Escribir al box</button><button id="baja">Dar de baja mi plan</button></div></section>
+
+<nav><a href="#planes">Planes</a><a href="#pago">Pagar</a><a href="#clases">Clases</a><a href="#prueba">Probar</a></nav>
+
+<script>
+// ===== DATOS DE EJEMPLO: cámbialos por los del gym =====
+const GYM = {
+  nombre: "Tu Box",
+  whatsapp: "584120000000",
+  registroURL: "", // pega aquí la URL de tu Google Apps Script
+  tasa: 0, // Bs por dólar del día. En 0 no se muestran bolívares
+  planes: [["3 días por semana",35,"var(--verde)"],["Ilimitado",50,"var(--rojo)"],["Clase suelta",8,"var(--azul)"]],
+  metodos: {
+    "Pago móvil": "Banco 0000 · 0412-0000000 · J-00000000-0",
+    "Zelle": "pagos@ejemplo.com",
+    "Binance Pay": "ID 000000000",
+    "Efectivo": "Paga en recepción y avisa por aquí."
+  },
+  clases: [["6:00 am",12],["8:00 am",5],["5:00 pm",0],["7:00 pm",8]]
+};
+
+const $ = id => document.getElementById(id);
+const wa = t => window.open(`https://wa.me/${GYM.whatsapp}?text=${encodeURIComponent(t)}`, "_blank");
+const nuevo = (padre, tag, html, cls="") => {
+  const e = document.createElement(tag); e.innerHTML = html; e.className = cls; padre.append(e); return e;
+};
+let metodo;
+
+$("nombre").textContent = GYM.nombre;
+
+GYM.planes.forEach(([n,p,c], i) => {
+  $("sel").add(new Option(n, i));
+  const d = nuevo($("lista"), "div", `<div><b>${n}</b><br><span class="grande">$${p}</span></div><button>Pagar</button>`, "plan");
+  d.style.setProperty("--c", c);
+  d.querySelector("button").onclick = () => { $("sel").value = i; total(); $("pago").scrollIntoView(); };
+});
+
+function total(){
+  const p = GYM.planes[$("sel").value][1];
+  $("total").textContent = `$${p}` + (GYM.tasa ? ` = Bs ${(p*GYM.tasa).toLocaleString("es-VE")}` : "");
+}
+$("sel").onchange = total; total();
+
+function elegir(m, boton){
+  metodo = m;
+  [...$("metodos").children].forEach(b => b.setAttribute("aria-pressed", b === boton));
+  $("datos").innerHTML = `<p>${GYM.metodos[m]}</p>`;
+  const efectivo = m === "Efectivo";
+  $("lref").hidden = efectivo; $("ref").required = !efectivo;
+  if (!efectivo) {
+    const c = nuevo($("datos"), "button", "Copiar datos");
+    c.type = "button";
+    c.onclick = () => navigator.clipboard.writeText(GYM.metodos[m])
+      .then(() => c.textContent = "Datos copiados")
+      .catch(() => c.textContent = "Mantén pulsado el texto para copiar");
+  }
+}
+Object.keys(GYM.metodos).forEach((m, i) => {
+  const b = nuevo($("metodos"), "button", m);
+  b.type = "button"; b.onclick = () => elegir(m, b);
+  if (!i) elegir(m, b);
+});
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const boton = e.submitter;
+  const pago = {nombre:$("nom").value.trim(), cedula:$("ced").value.trim(), plan:GYM.planes[$("sel").value][0],
+    monto:$("total").textContent, metodo, referencia: metodo === "Efectivo" ? "" : $("ref").value.trim()};
+  boton.disabled = true; $("estado").textContent = "Registrando…";
+  try {
+    let codigo = "DEMO";
+    if (GYM.registroURL) {
+      const r = await (await fetch(GYM.registroURL, {method:"POST", body:JSON.stringify(pago)})).json();
+      if (!r.ok) throw new Error(r.error);
+      codigo = r.codigo;
+    }
+    $("recibo").textContent = `${GYM.registroURL ? "Pago reportado, por verificar." : "DEMO: este pago no se guardó."}
+Recibo: ${codigo}
+${pago.nombre}
+${pago.plan}, ${pago.monto}
+${pago.metodo} ${pago.referencia}`;
+    $("recibo").style.whiteSpace = "pre-line";
+    $("recibo").hidden = false; $("estado").textContent = "";
+    $("nom").value = $("ced").value = $("ref").value = "";
+  } catch (err) {
+    $("estado").textContent = "No se pudo registrar: " + (err.message || "revisa tu conexión") + ". Antes de reintentar, confirma con el box.";
+  }
+  boton.disabled = false;
+};
+
+GYM.clases.forEach(([h,c]) => {
+  const d = nuevo($("horas"), "div", `<div><b>${h}</b><br><small>${c ? c+" cupos" : "Llena"}</small></div><button ${c ? "" : "disabled"}>Reservar</button>`, "plan");
+  d.style.setProperty("--c", c ? "var(--verde)" : "var(--rojo)");
+  d.querySelector("button").onclick = () => wa(`Hola, quiero reservar la clase de las ${h}.`);
+});
+
+GYM.clases.forEach(([h]) => $("phora").add(new Option(h)));
+$("fprueba").onsubmit = e => {
+  e.preventDefault();
+  wa(`Hola, soy ${$("pnom").value}. Quiero una clase de prueba a las ${$("phora").value}.`);
+};
+
+$("info").onclick = () => wa("Hola, quiero más información.");
+$("baja").onclick = () => wa("Hola, quiero dar de baja mi plan. Mi nombre y cédula son: ");
+</script>
+</body>
+</html>
